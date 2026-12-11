@@ -332,11 +332,16 @@ class TestSymmetry(unittest.TestCase):
         )
         arr = stk.analyse.get_equivalent_points(
             structure=basis,
-            points=[[0, 0, 0.5]],
+            points=[0, 0, 0.5],
         )
+        expected = stk.analyse.get_symmetry(
+            structure=basis
+        ).generate_equivalent_points([0, 0, 0.5])
+        self.assertEqual(arr.shape[-1], 3)
+        np.testing.assert_allclose(arr, expected)
         self.assertAlmostEqual(
             np.linalg.norm(arr - np.array([0.51, 0.5, 0]), axis=-1).min(),
-            0.7142128534267638,
+            0,
         )
 
     def test_get_space_group(self):

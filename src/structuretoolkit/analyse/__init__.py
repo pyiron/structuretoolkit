@@ -160,7 +160,7 @@ def get_equivalent_points(
         use_elements=use_elements,
         symprec=symprec,
         angle_tolerance=angle_tolerance,
-    ).get_arg_equivalent_sites(points)
+    ).generate_equivalent_points(points)
 
 
 def get_symmetry_dataset(structure, symprec=1e-5, angle_tolerance=-1.0):
