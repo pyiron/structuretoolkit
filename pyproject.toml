@@ -45,7 +45,7 @@ pyscal = ["pyscal3==4.1.0"]
 nglview = ["nglview==4.0.1"]
 matplotlib = ["matplotlib==3.11.2"]
 plotly = ["plotly==7.2.0"]
-clusters = ["scikit-learn==1.9.1"]
+clusters = ["scikit-learn==1.10.0"]
 symmetry = ["spglib==2.8.0"]
 surface = [
     "spglib==2.8.0",

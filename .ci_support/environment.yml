@@ -14,7 +14,7 @@ dependencies:
 - plotly =7.2.0
 - pymatgen =2026.10.24
 - pyscal3 =4.1.0
-- scikit-learn =1.9.1
+- scikit-learn =1.10.0
 - scipy =1.18.1
 - spglib =2.8.0
 - sqsgenerator =0.5.6
