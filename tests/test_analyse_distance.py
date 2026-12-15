@@ -44,4 +44,3 @@ class TestAnalyseDistance(unittest.TestCase):
             structure=structure, p1=p1, p2=p2, mic=False, vectors=True
         )
         self.assertEqual(vectors.shape, (len(structure), len(structure), 3))
-
