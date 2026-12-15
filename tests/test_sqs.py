@@ -183,7 +183,9 @@ class SQSTestCase(unittest.TestCase):
 
         # test ParseError from sqsgenerator
         with self.assertRaises(ValueError):
-            stk.build.sqs_structures(composition=dict(InvalidElement=16, Au=16), **config)
+            stk.build.sqs_structures(
+                composition=dict(InvalidElement=16, Au=16), **config
+            )
 
     def test_sqs_result_proxy_sublattices_error(self):
         result = stk.build.sqs_structures(
@@ -209,7 +211,10 @@ class SQSTestCase(unittest.TestCase):
         # but it DOES NOT re-raise it if a result is already available or if it finishes.
         # Actually it should probably re-raise it or return what it has.
         # In the current implementation, it catches it and proceeds to join the thread and return results.
-        with patch("structuretoolkit.build.sqs._interface.Thread.is_alive", side_effect=[True, KeyboardInterrupt, False]):
+        with patch(
+            "structuretoolkit.build.sqs._interface.Thread.is_alive",
+            side_effect=[True, KeyboardInterrupt, False],
+        ):
             stk.build.sqs_structures(
                 structure=bulk("Au", cubic=True).repeat([2, 2, 2]),
                 composition=dict(Cu=16, Au=16),
@@ -221,7 +226,7 @@ class SQSTestCase(unittest.TestCase):
             structure=bulk("Au", cubic=True).repeat([2, 2, 2]),
             composition=dict(Cu=16, Au=16),
             iterations=10,
-            num_threads=2
+            num_threads=2,
         )
 
     def test_sqs_optimization_failed(self):

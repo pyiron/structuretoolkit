@@ -32,11 +32,11 @@ class TestHelpers(unittest.TestCase):
 
     def test_get_number_species_atoms(self):
         with self.subTest("Fe8"):
-            atoms = bulk("Fe").repeat(2) 
-            self.assertEqual(stk.get_number_species_atoms(atoms), {'Fe': 8})
-        with self.subTest('Al2Fe8'):
-            atoms = bulk('Fe').repeat(2) + bulk('Al').repeat((2,1,1))
-            self.assertEqual(stk.get_number_species_atoms(atoms), {'Fe': 8, 'Al':2})
+            atoms = bulk("Fe").repeat(2)
+            self.assertEqual(stk.get_number_species_atoms(atoms), {"Fe": 8})
+        with self.subTest("Al2Fe8"):
+            atoms = bulk("Fe").repeat(2) + bulk("Al").repeat((2, 1, 1))
+            self.assertEqual(stk.get_number_species_atoms(atoms), {"Fe": 8, "Al": 2})
 
     def test_get_extended_positions_negative_width_raises(self):
         structure = bulk("Fe", cubic=True)
@@ -64,7 +64,9 @@ class TestHelpers(unittest.TestCase):
         # indices maps symbols → integer indices
         indices = np.array([indices_dict[s] for s in structure.get_chemical_symbols()])
         result = set_indices(structure.copy(), indices)
-        self.assertEqual(result.get_chemical_symbols(), structure.get_chemical_symbols())
+        self.assertEqual(
+            result.get_chemical_symbols(), structure.get_chemical_symbols()
+        )
 
     def test_apply_strain_scalar(self):
         structure = bulk("Fe", cubic=True)
