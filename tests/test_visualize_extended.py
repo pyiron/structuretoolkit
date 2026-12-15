@@ -242,9 +242,7 @@ class TestPlot3dNGLView(unittest.TestCase):
         structure = bulk("Fe", cubic=True)
         nglview_mock, mock_view = self._make_nglview_mock()
         with patch.dict("sys.modules", {"nglview": nglview_mock}):
-            result = plot3d(
-                structure=structure, mode="NGLview", color_scheme="element"
-            )
+            result = plot3d(structure=structure, mode="NGLview", color_scheme="element")
         self.assertIsNotNone(result)
 
     def test_nglview_colors(self):
@@ -284,7 +282,9 @@ class TestPlot3dNGLView(unittest.TestCase):
                     color_scheme="element",
                     colors=colors,
                 )
-            self.assertTrue(any("color_scheme" in str(warning.message) for warning in w))
+            self.assertTrue(
+                any("color_scheme" in str(warning.message) for warning in w)
+            )
 
     def test_nglview_color_scheme_overrides_scalar_warning(self):
         structure = bulk("Fe", cubic=True)
@@ -299,7 +299,9 @@ class TestPlot3dNGLView(unittest.TestCase):
                     color_scheme="element",
                     scalar_field=scalar_field,
                 )
-            self.assertTrue(any("color_scheme" in str(warning.message) for warning in w))
+            self.assertTrue(
+                any("color_scheme" in str(warning.message) for warning in w)
+            )
 
     def test_nglview_colors_overrides_scalar_warning(self):
         structure = bulk("Fe", cubic=True)
@@ -381,9 +383,7 @@ class TestPlot3dNGLView(unittest.TestCase):
                 result = plot3d(
                     structure=structure, mode="NGLview", camera="invalid_camera"
                 )
-            self.assertTrue(
-                any("perspective" in str(warning.message) for warning in w)
-            )
+            self.assertTrue(any("perspective" in str(warning.message) for warning in w))
 
     def test_nglview_magnetic_moments_scalar(self):
         structure = bulk("Fe", cubic=True)
@@ -410,9 +410,7 @@ class TestPlot3dNGLView(unittest.TestCase):
         structure.set_initial_magnetic_moments(magmoms)
         nglview_mock, mock_view = self._make_nglview_mock()
         with patch.dict("sys.modules", {"nglview": nglview_mock}):
-            result = plot3d(
-                structure=structure, mode="NGLview", magnetic_moments=True
-            )
+            result = plot3d(structure=structure, mode="NGLview", magnetic_moments=True)
         self.assertIsNotNone(result)
 
     def test_nglview_select_atoms_with_colors(self):
@@ -630,7 +628,8 @@ class TestPlot3dPlotly(unittest.TestCase):
 
     def test_plotly_import_error(self):
         with patch.dict(
-            "sys.modules", {"plotly": None, "plotly.express": None, "plotly.graph_objects": None}
+            "sys.modules",
+            {"plotly": None, "plotly.express": None, "plotly.graph_objects": None},
         ):
             with self.assertRaises(ModuleNotFoundError):
                 plot3d(structure=bulk("Fe"), mode="plotly")

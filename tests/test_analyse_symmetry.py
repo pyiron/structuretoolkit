@@ -431,7 +431,9 @@ class TestSymmetry(unittest.TestCase):
         structure = bulk("Al", cubic=True)
         structure.pbc = [True, True, False]
         sym = stk.analyse.get_symmetry(structure=structure)
-        with self.assertRaisesRegex(ValueError, "Can only symmetrize periodic structures."):
+        with self.assertRaisesRegex(
+            ValueError, "Can only symmetrize periodic structures."
+        ):
             sym.get_primitive_cell()
 
     def test_get_primitive_cell_arrays_warning(self):
@@ -459,7 +461,9 @@ class TestSymmetry(unittest.TestCase):
 
     def test_symmetrize_vectors(self):
         cell = 2.2 * np.identity(3)
-        structure = Atoms("AlAl", scaled_positions=[(0, 0, 0), (0.5, 0.5, 0.5)], cell=cell)
+        structure = Atoms(
+            "AlAl", scaled_positions=[(0, 0, 0), (0.5, 0.5, 0.5)], cell=cell
+        )
         vectors = np.zeros((len(structure), 3))
         result = stk.analyse.symmetrize_vectors(structure=structure, vectors=vectors)
         self.assertEqual(result.shape, vectors.shape)
@@ -486,27 +490,35 @@ class TestSymmetry(unittest.TestCase):
 
     def test_symmetry_arg_equivalent_atoms(self):
         cell = 2.2 * np.identity(3)
-        structure = Atoms("AlAl", scaled_positions=[(0, 0, 0), (0.5, 0.5, 0.5)], cell=cell)
+        structure = Atoms(
+            "AlAl", scaled_positions=[(0, 0, 0), (0.5, 0.5, 0.5)], cell=cell
+        )
         sym = stk.analyse.get_symmetry(structure=structure)
         atoms = sym.arg_equivalent_atoms
         self.assertIsNotNone(atoms)
 
     def test_symmetry_translations(self):
         cell = 2.2 * np.identity(3)
-        structure = Atoms("AlAl", scaled_positions=[(0, 0, 0), (0.5, 0.5, 0.5)], cell=cell)
+        structure = Atoms(
+            "AlAl", scaled_positions=[(0, 0, 0), (0.5, 0.5, 0.5)], cell=cell
+        )
         sym = stk.analyse.get_symmetry(structure=structure)
         trans = sym.translations
         self.assertIsNotNone(trans)
 
     def test_symmetry_use_elements_false(self):
         cell = 2.2 * np.identity(3)
-        structure = Atoms("AlFe", scaled_positions=[(0, 0, 0), (0.5, 0.5, 0.5)], cell=cell)
+        structure = Atoms(
+            "AlFe", scaled_positions=[(0, 0, 0), (0.5, 0.5, 0.5)], cell=cell
+        )
         sym = stk.analyse.get_symmetry(structure=structure, use_elements=False)
         self.assertIsNotNone(sym)
 
     def test_symmetry_use_magmoms_true(self):
         cell = 2.2 * np.identity(3)
-        structure = Atoms("AlAl", scaled_positions=[(0, 0, 0), (0.5, 0.5, 0.5)], cell=cell)
+        structure = Atoms(
+            "AlAl", scaled_positions=[(0, 0, 0), (0.5, 0.5, 0.5)], cell=cell
+        )
         structure.set_initial_magnetic_moments([1.0, -1.0])
         sym = stk.analyse.get_symmetry(structure=structure, use_magmoms=True)
         self.assertIsNotNone(sym)

@@ -38,7 +38,9 @@ class TestRepulse(unittest.TestCase):
         """Atoms at exactly the same position (distance == 0) must be handled."""
         from ase import Atoms
 
-        atoms = Atoms("Cu2", positions=[[0, 0, 0], [0, 0, 0]], cell=[10, 10, 10], pbc=True)
+        atoms = Atoms(
+            "Cu2", positions=[[0, 0, 0], [0, 0, 0]], cell=[10, 10, 10], pbc=True
+        )
         result = repulse(atoms, min_dist=1.5, step_size=0.5, iterations=100)
         self.assertGreaterEqual(result.positions[1, 0] - result.positions[0, 0], 0)
 

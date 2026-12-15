@@ -338,6 +338,7 @@ class TestSnapMockedLammps(unittest.TestCase):
 
         structure = bulk("Fe", cubic=True)
         lmp = MagicMock()
+
         # Make lmp.command raise an exception on "run 0"
         def command_side_effect(cmd):
             if "run" in cmd:
@@ -352,7 +353,9 @@ class TestSnapMockedLammps(unittest.TestCase):
             "wj": [1.0],
             "radelem": [4.0],
         }
-        result = _calc_snap_per_atom(lmp=lmp, structure=structure, bispec_options=bispec_options)
+        result = _calc_snap_per_atom(
+            lmp=lmp, structure=structure, bispec_options=bispec_options
+        )
         self.assertEqual(len(result), 0)
 
     def test_calc_snap_derivatives_exception_path(self):
