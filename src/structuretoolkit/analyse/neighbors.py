@@ -349,14 +349,12 @@ class Tree:
         Returns:
             np.ndarray: The wrapped positions.
         """
-        if not self.wrap_positions:
+        if not self.wrap_positions or not np.any(self._ref_structure.pbc):
             return np.asarray(positions)
-        x = np.array(positions).copy()
+        x = np.array(positions, dtype=float, copy=True)
         cell = self._ref_structure.cell
         x_scale = np.dot(x, np.linalg.inv(cell)) + distance_buffer
-        x[..., self._ref_structure.pbc] -= np.dot(np.floor(x_scale), cell)[
-            ..., self._ref_structure.pbc
-        ]
+        x -= np.dot(np.floor(x_scale) * self._ref_structure.pbc, cell)
         return x
 
     def _get_distances_and_indices(
@@ -1473,7 +1471,8 @@ def get_neighborhood(
 
     Args:
         structure:
-        position: Position in a box whose neighborhood information is analysed
+        positions: Positions whose neighborhood information is analysed. Periodic
+            coordinates are wrapped into the cell before the search.
         num_neighbors (int): Number of nearest neighbors
         cutoff_radius (float): Upper bound of the distance to which the search is to be done
         width_buffer (float): Width of the layer to be added to account for pbc.
@@ -1500,6 +1499,7 @@ def get_neighborhood(
         norm_order=norm_order,
     )
     neigh._set_mode(mode)
+    neigh.wrap_positions = True
     return neigh._get_neighborhood(
         positions=positions,
         num_neighbors=num_neighbors,

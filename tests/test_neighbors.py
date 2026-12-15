@@ -84,6 +84,50 @@ class TestAtoms(unittest.TestCase):
         neigh.allow_ragged = False
         self.assertTrue(np.array_equal(neigh.distances, distances))
 
+    def test_get_neighborhood_cutoff_outside_cell(self):
+        structure = bulk("Fe", a=3.5, cubic=True, crystalstructure="fcc").repeat(5)
+        neighbors = stk.get_neighbors(structure, num_neighbors=12)
+        positions = structure.positions[:, None, :] + neighbors.vecs * 0.5
+        positions = positions[neighbors.indices > neighbors.atom_numbers]
+        neighborhood = stk.get_neighborhood(
+            structure, positions, num_neighbors=None, cutoff_radius=5
+        )
+        self.assertEqual(neighborhood.distances.shape, (len(positions), 48))
+        self.assertTrue(np.isfinite(neighborhood.distances).all())
+        np.testing.assert_allclose(
+            np.linalg.norm(neighborhood.vecs, axis=-1), neighborhood.distances
+        )
+
+    def test_get_neighborhood_wraps_only_periodic_cell_vectors(self):
+        structure = Atoms(
+            "H",
+            positions=[[0.5, 0.5, 0.5]],
+            cell=[[4, 1, 0], [0, 4, 1], [0, 0, 4]],
+            pbc=[True, False, True],
+        )
+        positions = np.array([[0.7, 0.7, 0.7], [0.7, 0.7, 0.7]])
+        positions[1] += 2 * structure.cell[0] - structure.cell[2]
+        neighborhood = stk.get_neighborhood(
+            structure, positions, num_neighbors=None, cutoff_radius=1
+        )
+        np.testing.assert_allclose(neighborhood.distances[0], neighborhood.distances[1])
+        np.testing.assert_allclose(neighborhood.vecs[0], neighborhood.vecs[1])
+        positions[1] += structure.cell[1]
+        neighborhood = stk.get_neighborhood(
+            structure, positions, num_neighbors=None, cutoff_radius=1
+        )
+        self.assertTrue(np.isinf(neighborhood.distances[1]).all())
+
+    def test_get_neighborhood_integer_positions_and_nonperiodic_cell(self):
+        structure = Atoms("H", positions=[[0, 0, 0]], cell=[4, 4, 4], pbc=True)
+        neighborhood = stk.get_neighborhood(structure, [[4, 0, 0]], num_neighbors=1)
+        np.testing.assert_allclose(neighborhood.distances, [[0]])
+        np.testing.assert_allclose(neighborhood.vecs, [[[0, 0, 0]]])
+
+        structure = Atoms("H", positions=[[0, 0, 0]], pbc=False)
+        neighborhood = stk.get_neighborhood(structure, [[4, 0, 0]], num_neighbors=1)
+        np.testing.assert_allclose(neighborhood.distances, [[4]])
+
     def test_get_neighbors(self):
         struct = bulk("Fe", a=2.85, cubic=True).repeat(10)
         cell = struct.cell.copy()
