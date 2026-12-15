@@ -309,35 +309,18 @@ class TestSymmetry(unittest.TestCase):
             structure_prim_base.get_chemical_symbols(), structure.get_chemical_symbols()
         )
 
-    def test_get_equivalent_points(self):
+    def test_get_arg_equivalent_sites(self):
         basis = Atoms(
             "FeFe",
-            positions=[[0.01, 0, 0], [0.5, 0.5, 0.5]],
-            cell=np.identity(3),
-            pbc=True,
-        )
-        arr = stk.analyse.get_symmetry(structure=basis).generate_equivalent_points(
-            [0, 0, 0.5]
-        )
-        self.assertAlmostEqual(
-            np.linalg.norm(arr - np.array([0.51, 0.5, 0]), axis=-1).min(), 0
-        )
-
-    def test_get_equivalent_points_functional(self):
-        basis = Atoms(
-            "FeFe",
-            positions=[[0.01, 0, 0], [0.5, 0.5, 0.5]],
+            positions=[[0, 0, 0], [0.5, 0.5, 0.5]],
             cell=np.identity(3),
             pbc=True,
         )
         arr = stk.analyse.get_equivalent_points(
-            structure=basis,
-            points=[[0, 0, 0.5]],
+            basis, [[0, 0, 0.5], [0, 0, 0], [0.5, 0.5, 0.5]]
         )
-        self.assertAlmostEqual(
-            np.linalg.norm(arr - np.array([0.51, 0.5, 0]), axis=-1).min(),
-            0.7142128534267638,
-        )
+        self.assertEqual(arr[1], arr[2])
+        self.assertNotEqual(arr[0], arr[1])
 
     def test_get_space_group(self):
         cell = 2.2 * np.identity(3)

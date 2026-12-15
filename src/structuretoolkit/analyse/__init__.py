@@ -150,7 +150,12 @@ def get_equivalent_points(
         angle_tolerance (float): Angle search tolerance
 
     Returns:
-        (ndarray): array of equivalent points with respect to box symmetries
+        (ndarray): array of indices indicating the equivalent positions of the
+            input points with respect to the box symmetry with the same lengths
+            as the input points. Array elements with the same index indicate
+            that the corresponding points are equivalent. The indices are not
+            sorted, meaning there is no guarantee that the enumeration is the
+            same in different runs of the function.
     """
     from structuretoolkit.analyse.symmetry import Symmetry
 
