@@ -9,6 +9,7 @@ from unittest.mock import patch
 import numpy as np
 from ase.atoms import Atoms
 from ase.build import bulk
+from ase.calculators.emt import EMT
 
 import structuretoolkit as stk
 
@@ -196,6 +197,30 @@ class TestSymmetry(unittest.TestCase):
         tensor = np.zeros((len(structure_displaced), 3, len(structure_displaced), 3))
         tensor[0, 0, 0, 0] = 1
         self.assertAlmostEqual(sym.symmetrize_tensor(tensor)[0, 0, 0, 0], 1)
+
+    def test_symmetrize_non_orthogonal_cell(self):
+        # The forces around a vacancy have the symmetry of the box already
+        for name, structure in {
+            "fcc": bulk("Al", a=4.05).repeat(3),
+            "hcp": bulk("Cu", "hcp", a=2.6, c=4.2).repeat((3, 3, 2)),
+        }.items():
+            with self.subTest(name):
+                del structure[0]
+                structure.calc = EMT()
+                forces = structure.get_forces()
+                self.assertGreater(np.absolute(forces).max(), 0.01)
+                symmetry = stk.analyse.get_symmetry(structure=structure)
+                self.assertGreater(len(symmetry.rotations), 1)
+                np.testing.assert_allclose(
+                    symmetry.symmetrize_vectors(forces), forces, atol=1.0e-8
+                )
+                np.testing.assert_allclose(
+                    symmetry.symmetrize_tensor(forces), forces, atol=1.0e-8
+                )
+                tensor = np.einsum("ai,bj->aibj", forces, forces)
+                np.testing.assert_allclose(
+                    symmetry.symmetrize_tensor(tensor), tensor, atol=1.0e-8
+                )
 
     def test_get_symmetry_dataset(self):
         cell = 2.2 * np.identity(3)

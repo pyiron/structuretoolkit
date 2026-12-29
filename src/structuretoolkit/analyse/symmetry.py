@@ -112,6 +112,15 @@ class Symmetry(dict):
         """
         return self["translations"]
 
+    @property
+    def _cartesian_rotations(self) -> np.ndarray:
+        """
+        `rotations` act on relative coordinates, i.e. on multiples of the cell vectors. These are
+        the same operations for cartesian vectors. The two differ if the cell is not orthogonal.
+        """
+        cell = np.array(self._structure.cell).T
+        return np.einsum("ij,njk,kl->nil", cell, self.rotations, np.linalg.inv(cell))
+
     def generate_equivalent_points(
         self,
         points: np.ndarray,
@@ -192,7 +201,8 @@ class Symmetry(dict):
 
         >>> symmetry.rotations[n] @ v[symmetry.permutations[n]].T
 
-        for any `n` with respect to the box symmetry (`n < n_symmetry`).
+        for any `n` with respect to the box symmetry (`n < n_symmetry`), if `v` is given in
+        relative coordinates (or if the cell is orthogonal).
         """
         if self._permutations is None:
             scaled_positions = self._structure.get_scaled_positions(wrap=False)
@@ -220,7 +230,8 @@ class Symmetry(dict):
         Symmetrization of natom x 3 vectors according to box symmetries
 
         Args:
-            vectors (ndarray/list): natom x 3 array to symmetrize
+            vectors (ndarray/list): natom x 3 array to symmetrize, in cartesian coordinates
+                (e.g. forces, displacements)
 
         Returns:
             (np.ndarray) symmetrized vectors
@@ -228,7 +239,7 @@ class Symmetry(dict):
         v_reshaped = np.reshape(vectors, (-1,) + self._structure.positions.shape)
         return np.einsum(
             "ijk,inkm->mnj",
-            self["rotations"],
+            self._cartesian_rotations,
             np.einsum("ijk->jki", v_reshaped)[self.permutations],
         ).reshape(np.shape(vectors)) / len(self["rotations"])
 
@@ -247,7 +258,8 @@ class Symmetry(dict):
         or any other tensors which should be symmetric.
 
         Args:
-            tensors (numpy.ndarray): n * (n_atoms, 3) tensor to symmetrize
+            tensors (numpy.ndarray): n * (n_atoms, 3) tensor to symmetrize, in cartesian
+                coordinates
 
         Returns
             (np.ndarray) symmetrized tensor of the same shape
@@ -258,7 +270,7 @@ class Symmetry(dict):
         )
         return np.einsum(
             _get_einsum_str(tensor.shape, 3, v.shape == tensor.shape),
-            *sum([s == 3 for s in tensor.shape]) * [self.rotations],
+            *sum([s == 3 for s in tensor.shape]) * [self._cartesian_rotations],
             v,
             optimize=True,
         ) / len(self.rotations)
