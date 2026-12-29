@@ -241,8 +241,8 @@ def apply_strain(
         new_cell = current_cell @ F
     ```
 
-    The cell vectors are the rows of the cell, so that every position `x` moves to `x @ F`,
-    regardless of which cell vectors are used to describe the structure.
+    The cell vectors are the rows of the cell, so for a cell with three vectors every position
+    `x` moves to `x @ F`, whichever cell vectors are chosen.
 
     Args:
         epsilon (float/list/ndarray): epsilon matrix. If a single number is set, the same
