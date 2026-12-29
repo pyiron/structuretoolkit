@@ -238,8 +238,11 @@ def apply_strain(
     Apply a given strain on the structure. It applies the matrix `F` in the manner:
 
     ```
-        new_cell = F @ current_cell
+        new_cell = current_cell @ F
     ```
+
+    The cell vectors are the rows of the cell, so that every position `x` moves to `x @ F`,
+    regardless of which cell vectors are used to describe the structure.
 
     Args:
         epsilon (float/list/ndarray): epsilon matrix. If a single number is set, the same
@@ -247,7 +250,7 @@ def apply_strain(
             multiplied by a unit matrix.
         return_box (bool): whether to return a box. If set to True, only the returned box will
             have the desired strain and the original box will stay unchanged.
-        mode (str): `linear` or `lagrangian`. If `linear`, `F` is equal to the epsilon - 1.
+        mode (str): `linear` or `lagrangian`. If `linear`, `F` is equal to the epsilon + 1.
             If `lagrangian`, epsilon is given by `(F^T * F - 1) / 2`. It raises an error if
             the strain is not symmetric (if the shear components are given).
     """
@@ -268,7 +271,7 @@ def apply_strain(
         F = np.einsum("ik,k,jk->ij", V, np.sqrt(E), V)
     else:
         raise ValueError("mode must be `linear` or `lagrangian`")
-    cell = np.matmul(F, cell)
+    cell = np.matmul(cell, F)
     structure_copy.set_cell(cell, scale_atoms=True)
     if return_box:
         return structure_copy
