@@ -86,7 +86,8 @@ def get_vertical_length(structure: Atoms, norm_order: int = 2):
     Args:
         norm_order (int): Norm order (cf. numpy.linalg.norm)
     """
-    return np.linalg.det(structure.cell) / np.linalg.norm(
+    # the determinant is negative if the cell vectors are left-handed
+    return np.absolute(np.linalg.det(structure.cell)) / np.linalg.norm(
         np.cross(
             np.roll(structure.cell, -1, axis=0), np.roll(structure.cell, 1, axis=0)
         ),

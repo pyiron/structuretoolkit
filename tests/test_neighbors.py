@@ -128,6 +128,26 @@ class TestAtoms(unittest.TestCase):
         neighborhood = stk.get_neighborhood(structure, [[4, 0, 0]], num_neighbors=1)
         np.testing.assert_allclose(neighborhood.distances, [[4]])
 
+    def test_get_neighbors_left_handed_cell(self):
+        structure = bulk("Al", a=4.05, cubic=True).repeat(3)
+        left_handed = structure.copy()
+        left_handed.set_cell(structure.cell[[1, 0, 2]])
+        self.assertLess(np.linalg.det(left_handed.cell), 0)
+        np.testing.assert_allclose(
+            stk.common.get_vertical_length(left_handed),
+            stk.common.get_vertical_length(structure)[[1, 0, 2]],
+        )
+        for kwargs in [
+            {"num_neighbors": 12},
+            {"num_neighbors": None, "cutoff_radius": 3.0},
+        ]:
+            with self.subTest(**kwargs):
+                neigh = stk.analyse.get_neighbors(structure=left_handed, **kwargs)
+                self.assertTrue(np.all(neigh.numbers_of_neighbors == 12))
+                np.testing.assert_allclose(
+                    neigh.flattened.distances, 4.05 / np.sqrt(2)
+                )
+
     def test_get_neighbors(self):
         struct = bulk("Fe", a=2.85, cubic=True).repeat(10)
         cell = struct.cell.copy()
