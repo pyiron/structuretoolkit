@@ -109,6 +109,39 @@ class TestHelpers(unittest.TestCase):
                 structure=structure, epsilon=epsilon, mode="lagrangian"
             )
 
+    def test_apply_strain_independent_of_cell_vectors(self):
+        # Primitive cells and supercells have to deform like the cubic cell
+        uniaxial = np.diag([0.0, 0.0, 0.02])
+        symmetric = np.array(
+            [[0.01, 0.004, 0.0], [0.004, -0.005, 0.002], [0.0, 0.002, 0.02]]
+        )
+        asymmetric = np.array([[0.01, 0.014, 0.0], [0.004, -0.005, 0.0], [0, 0, 0.02]])
+        for name, structure in {
+            "cubic": bulk("Al", cubic=True),
+            "primitive": bulk("Al"),
+            "supercell": bulk("Al", cubic=True).repeat((1, 2, 3)),
+            "hcp": bulk("Mg"),
+        }.items():
+            for mode, epsilon in [
+                ("linear", uniaxial),
+                ("linear", symmetric),
+                ("linear", asymmetric),
+                ("lagrangian", uniaxial),
+                ("lagrangian", symmetric),
+            ]:
+                with self.subTest(cell=name, mode=mode, epsilon=epsilon.tolist()):
+                    strained = stk.common.apply_strain(
+                        structure=structure, epsilon=epsilon, return_box=True, mode=mode
+                    )
+                    F = np.linalg.solve(structure.cell, strained.cell)
+                    np.testing.assert_allclose(
+                        strained.positions, structure.positions @ F, atol=1e-12
+                    )
+                    strain = F - np.eye(3)
+                    if mode == "lagrangian":
+                        strain = (F.T @ F - np.eye(3)) / 2
+                    np.testing.assert_allclose(strain, epsilon, atol=1e-12)
+
     def test_apply_strain_invalid_mode_raises(self):
         structure = bulk("Fe", cubic=True)
         with self.assertRaises(ValueError):
